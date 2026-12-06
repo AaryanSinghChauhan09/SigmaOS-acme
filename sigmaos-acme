@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# sigmaos-acme — ACME certificate manager for SigmaOS.
+# Issue/renew/list TLS certificates via certbot or acme.sh.
+# Inspired by certbot(8), acme.sh, and dehydrated.
+#
+# Commands:
+#   sigmaos-acme backends               Available ACME clients
+#   sigmaos-acme certs                  List managed certificates
+#   sigmaos-acme issue DOMAIN [--webroot PATH | --standalone]
+#   sigmaos-acme renew [--dry-run]      Renew due certificates
+#   sigmaos-acme delete DOMAIN          Delete a certificate
+#   -h, --help                          Show this help
+#
+# Mutations need sudo for certbot; acme.sh runs per-user (~/.acme.sh).
+# Exit code: 0 ok, 1 usage, 2 no ACME client.
+
+set -u
+PROG="sigmaos-acme"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+WEBROOT="${SIGMAOS_ACME_WEBROOT:-/var/www/letsencrypt}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  backends            Available ACME clients (certbot/acme.sh)
+  certs               List certificates
+  issue DOMAIN [--webroot|--standalone]
+  renew [--dry-run]   Renew certificates
+  delete DOMAIN       Delete certificate
+  -h, --help          Show this help
+EOF
+}
+
+pick() {
+    if command -v certbot >/dev/null 2>&1; then echo certbot
+    elif [[ -x "$HOME/.acme.sh/acme.sh" ]]; then echo acme.sh
+    elif command -v acme.sh >/dev/null 2>&1; then echo acme.sh
+    fi
+}
+have() { [[ -n "$(pick)" ]]; }
+need() { have || { echo "$PROG: no ACME client (install certbot or acme.sh)" >&2; return 2; }; }
+
+cmd_backends() {
+    have || { echo "none"; return 2; }
+    pick
+    command -v certbot >/dev/null 2>&1 && echo "  certbot: $(certbot --version 2>/dev/null | head -1)"
+    [[ -x "$HOME/.acme.sh/acme.sh" ]] && echo "  acme.sh: $HOME/.acme.sh/acme.sh"
+}
+
+cmd_certs() {
+    need || return 2
+    case "$(pick)" in
+        certbot) $SUDO certbot certificates 2>/dev/null ;;
+        acme.sh) "$HOME/.acme.sh/acme.sh" --list 2>/dev/null ;;
+    esac
+}
+
+cmd_issue() {
+    need || return 2
+    local dom="${1:-}" mode="${2:-webroot}"
+    [[ -n "$dom" ]] || { echo "Usage: $PROG issue DOMAIN [--webroot|--standalone]" >&2; return 1; }
+    case "$(pick)" in
+        certbot)
+            case "$mode" in
+                --standalone) $SUDO certbot certonly --standalone -d "$dom" ;;
+                *) $SUDO certbot certonly --webroot -w "$WEBROOT" -d "$dom" ;;
+            esac ;;
+        acme.sh)
+            "$HOME/.acme.sh/acme.sh" --issue -d "$dom" ${mode/--standalone/-s} ${mode/--webroot/-w $HOME/.acme.sh} ;;
+    esac
+}
+
+cmd_renew() {
+    need || return 2
+    local dry="${1:-}"
+    case "$(pick)" in
+        certbot) $SUDO certbot renew ${dry/--dry-run/--dry-run} ;;
+        acme.sh)  "$HOME/.acme.sh/acme.sh" --cron --home "$HOME/.acme.sh" ${dry:+$dry} ;;
+    esac
+}
+
+cmd_delete() {
+    need || return 2
+    local dom="${1:-}"
+    [[ -n "$dom" ]] || { echo "Usage: $PROG delete DOMAIN" >&2; return 1; }
+    case "$(pick)" in
+        certbot) $SUDO certbot delete --cert-name "$dom" ;;
+        acme.sh)  "$HOME/.acme.sh/acme.sh" --remove -d "$dom" ;;
+    esac
+}
+
+case "${1:-}" in
+    backends) cmd_backends ;;
+    certs)    cmd_certs ;;
+    issue)    shift; cmd_issue "$@" ;;
+    renew)    shift; cmd_renew "$@" ;;
+    delete)   shift; cmd_delete "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")       usage >&2; exit 1 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
