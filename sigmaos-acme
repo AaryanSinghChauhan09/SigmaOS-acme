@@ -41,6 +41,15 @@ pick() {
 have() { [[ -n "$(pick)" ]]; }
 need() { have || { echo "$PROG: no ACME client (install certbot or acme.sh)" >&2; return 2; }; }
 
+# Run acme.sh whether it's the per-user install or a system binary.
+acme() {
+    if [[ -x "$HOME/.acme.sh/acme.sh" ]]; then
+        "$HOME/.acme.sh/acme.sh" "$@"
+    else
+        acme.sh "$@"
+    fi
+}
+
 cmd_backends() {
     have || { echo "none"; return 2; }
     pick
@@ -52,7 +61,7 @@ cmd_certs() {
     need || return 2
     case "$(pick)" in
         certbot) $SUDO certbot certificates 2>/dev/null ;;
-        acme.sh) "$HOME/.acme.sh/acme.sh" --list 2>/dev/null ;;
+        acme.sh) acme --list 2>/dev/null ;;
     esac
 }
 
@@ -67,7 +76,10 @@ cmd_issue() {
                 *) $SUDO certbot certonly --webroot -w "$WEBROOT" -d "$dom" ;;
             esac ;;
         acme.sh)
-            "$HOME/.acme.sh/acme.sh" --issue -d "$dom" ${mode/--standalone/-s} ${mode/--webroot/-w $HOME/.acme.sh} ;;
+            case "$mode" in
+                --standalone) acme --issue -d "$dom" -s ;;
+                *)            acme --issue -d "$dom" -w "$HOME/.acme.sh" ;;
+            esac ;;
     esac
 }
 
@@ -75,8 +87,9 @@ cmd_renew() {
     need || return 2
     local dry="${1:-}"
     case "$(pick)" in
-        certbot) $SUDO certbot renew ${dry/--dry-run/--dry-run} ;;
-        acme.sh)  "$HOME/.acme.sh/acme.sh" --cron --home "$HOME/.acme.sh" ${dry:+$dry} ;;
+        certbot) $SUDO certbot renew ${dry:+--dry-run} ;;
+        acme.sh)  if [[ "$dry" == "--dry-run" ]]; then acme --cron --home "$HOME/.acme.sh" --test
+                  else acme --cron --home "$HOME/.acme.sh"; fi ;;
     esac
 }
 
@@ -86,7 +99,7 @@ cmd_delete() {
     [[ -n "$dom" ]] || { echo "Usage: $PROG delete DOMAIN" >&2; return 1; }
     case "$(pick)" in
         certbot) $SUDO certbot delete --cert-name "$dom" ;;
-        acme.sh)  "$HOME/.acme.sh/acme.sh" --remove -d "$dom" ;;
+        acme.sh)  acme --remove -d "$dom" ;;
     esac
 }
 
