@@ -1,6 +1,6 @@
 ---
 name: sigmaos-acme-maintenance
-description: Maintain SigmaOS-acme (sigmaos): ACME certificate manager — certbot/acme.sh issue/renew/list.
+description: "Maintain SigmaOS-acme (sigmaos): ACME certificate manager — certbot/acme.sh issue/renew/list."
 ---
 
 # SigmaOS-acme Maintenance & Parity Skill
