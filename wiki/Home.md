@@ -4,7 +4,7 @@ ACME certificate manager — certbot/acme.sh issue/renew/list.
 
 ## Overview
 
-`SigmaOS-acme` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-acme` — ACME certificate manager — certbot/acme.sh issue/renew/list. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
