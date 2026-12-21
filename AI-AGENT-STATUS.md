@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-acme
 - **Description:** ACME certificate manager — certbot/acme.sh issue/renew/list.
-- **Implementation:** Shell tool(s): sigmaos-acme
+- **Implementation:** shell tool(s): `sigmaos-acme`
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** chore: regenerate agent skills and rules from canonical generator (2026-12-20)
