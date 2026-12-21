@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** shell tool(s): `sigmaos-acme`
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** chore: regenerate agent skills and rules from canonical generator (2026-12-20)
+- **Last commit:** docs: fix build/test gates in wiki staging and agent rules (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
