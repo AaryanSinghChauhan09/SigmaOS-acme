@@ -25,6 +25,18 @@ Exit code: 0 ok, 1 usage, 2 no ACME client.
 
 bash -n clean; live-verified where backend present
 
+## Quick start
+
+```sh
+./sigmaos-acme --help
+./sigmaos-acme --dry-run   # safe preview where supported
+```
+
+## What's next
+
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## Build & Test
 
 ```sh
