@@ -60,6 +60,22 @@ Architectural and reliability patterns inspired by mature open-source components
 2. Add fuzzing/property-based tests for malformed wire frames, partial reads, and TLS/key-rotation edge cases.
 3. Integrate telemetry hooks and automated nftables/firewall policy verification.
 
+### 4.3 Debian-Track Readiness (Debian/Mint-style stability)
+
+`sigmaos-acme` provides ACME certificate management used by Debian-track TLS flows:
+
+- [ ] Signed `.deb` publish into `trixie-sigmaos` via `SigmaOS-pkgs-deb/scripts/publish-deb.sh` (maintainer GPG key `SIGMAOS_DEB_SIGN_KEY` from CI secrets).
+- [ ] Repo served over HTTPS at `SIGMAOS_DEB_REPO_URL`; referenced when building the Debian live image.
+- [ ] Installed-system verification on clean trixie: `apt install sigmaos-acme`; `piuparts` install/upgrade and `autopkgtest` smoke green in CI.
+- [ ] acme client interoperates with Debian `certbot`/`acme.sh` (cert issuance/renewal, exit codes).
+
+### 4.4 Maintenance & R&D (Debian-like stability)
+
+- Track Debian `certbot`/`acme.sh` stable releases and backport safe certificate-management semantics compatible with SigmaOS identity.
+- Maintain a compatibility matrix: every acme command vs. Debian reference behavior, with exit-code fidelity notes.
+- Regression watch: run acme tests on every Debian point release in CI; record results in `wiki/Regression-matrix.md`.
+- Research: reproducible certificate/fixture output for deterministic TLS-setup testing.
+
 <!-- sigmaos-whats-next:begin -->
 
 ## What's next
