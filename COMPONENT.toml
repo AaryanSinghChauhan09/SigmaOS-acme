@@ -8,6 +8,7 @@ kind = "system_tool"
 version = "0.1.0"
 format = "bash"
 id = "sigmaos-acme"
+language = "shell"
 license = "GPL-3.0-or-later"
 description = "ACME certificate manager — certbot/acme.sh issue/renew/list."
 
