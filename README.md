@@ -2,7 +2,7 @@
 
 - **Description:** ACME certificate manager — certbot/acme.sh issue/renew/list.
 - **Kind:** system_tool
-- **Language:** Shell · **Maturity:** Stable
+- **Language:** shell · **Maturity:** Stable
 - **Implementation:** shell tool(s): `sigmaos-acme`
 - **Tests:** `tests/` present
 - **Provides:** `tls-certificates`
