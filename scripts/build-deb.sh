@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: ACME certificate manager — certbot/acme.sh issue/renew/list.
- ACME certificate manager — certbot/acme.sh issue/renew/list.
+ SigmaOS component: ACME certificate manager — certbot/acme.sh issue/renew/list.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
