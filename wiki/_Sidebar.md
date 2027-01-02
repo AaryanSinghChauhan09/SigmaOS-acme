@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [acme_Wiki](acme_Wiki.md) — SigmaOS-acme Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-acme — Development Plan
 
 ## Fleet
 
